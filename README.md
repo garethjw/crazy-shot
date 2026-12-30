@@ -34,6 +34,10 @@ The source build has nine playable holes (par 22) of a planned 18. Each hole has
 
 ![Holes 03, 04 and 05 on the Game Boy Color screen](design/previews/Holes-03-05-playable.png)
 
+<img src="design/previews/Hole-06-playable.png" alt="Hole 06 at the boathouse, with the dock and opposite timber bank rail" width="240"> <img src="design/previews/Hole-07-playable.png" alt="Hole 07's diagonal bridge crossing between two waterfalls" width="240">
+
+<img src="design/previews/Hole-08-playable.png" alt="Hole 08's diamond-rimmed sundial on the green" width="240"> <img src="design/previews/Hole-09-playable.png" alt="Hole 09's locked keep between two castle gates" width="240">
+
 Every putt counts as one stroke. Par gives you a target for each hole. **Park Records ranks the five lowest round totals** and saves them on the cartridge. A qualifying round earns three initials. Earlier rounds keep their place on a tie. Your last initials carry over to the next entry. The nine-hole course has its own leaderboard. It inherits initials from the five-hole board, or the two-hole board if there is no five-hole entry. Both earlier boards stay intact on the cartridge.
 
 ## Controls
