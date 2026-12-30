@@ -13,12 +13,12 @@ from pyboy import PyBoy
 
 # Approved closing-four shot sheet: signed two-degree clicks from each
 # starting aim, then from the engine's automatic aim at each new lie.
-# Tee, ace turn, bank contacts in order, par taps (turn, rest), finish turn.
+# Tee, ace turn, (contact, inward normal) pairs, par taps (turn, rest), finish turn.
 CLOSING = [
-    ((74,119), 3, [(32,81)], [(0,(49,101))], 0),
-    ((65,41), -4, [(66,83),(90,83)], [(0,(61,70)),(-14,(87,85))], 1),
-    ((38,113), -45, [(38,56)], [(0,(68,113))], 0),
-    ((89,121), -90, [(82,129),(42,73),(72,31)], [(0,(106,96)),(13,(106,66))], 0),
+    ((74,119), 3, [((32,81),(1,0))], [(0,(49,101))], 0),
+    ((65,41), -4, [((66,83),(1,-1)),((90,83),(-1,1))], [(0,(61,70)),(-14,(87,85))], 1),
+    ((38,113), -45, [((38,56),(1,1))], [(0,(68,113))], 0),
+    ((89,121), -90, [((82,129),(0,-1)),((42,73),(1,0)),((72,31),(0,1))], [(0,(106,96)),(13,(106,66))], 0),
 ]
 ACE_TURNS = [-6, 7, 14, 13, -36] + [row[1] for row in CLOSING]
 
@@ -179,12 +179,19 @@ def run_rounds(cart):
             turn = finish if par_route else ace
             aim("right" if turn > 0 else "left", abs(turn))
             path = putt()
-            assert path[-1] is None, (n, par_route, path[-1])
             if not par_route:
-                for point in contacts:
-                    hit = next((i for i, p in enumerate(path) if p and dist(p, point) <= 3), None)
-                    assert hit is not None, (n, point, path)
-                    path = path[hit+1:]
+                visible = [p for p in path if p]
+                for point, (nx, ny) in contacts:
+                    hit = min(range(len(visible)), key=lambda i: dist(visible[i], point))
+                    assert dist(visible[hit], point) <= 3, (n, point, visible[hit])
+                    # A pass through the rail also gets close. Both sides of the
+                    # turn must be farther into the turf along the face normal.
+                    assert 2 <= hit < len(visible)-2, (n, point, hit)
+                    x, y = visible[hit]
+                    for u, v in (visible[hit-2], visible[hit+2]):
+                        assert (u-x)*nx + (v-y)*ny > 0, (n, point, (x,y), (u,v))
+                    visible = visible[hit+1:]
+            assert path[-1] is None, (n, par_route, path[-1])
             scores.append(len(taps) + 1 if par_route else 1)
         game.tick(100)
         return scores
@@ -378,7 +385,10 @@ def check_legacy_save(cart, five_hole):
             ram[offset:offset+31] = bytes((0xc5,3,(slot-1)%256)) + record*5 + name
     save = Path(str(cart) + ".ram")
     save.write_bytes(ram)
-    for finish in (False, True):
+    # Boot once per entry. The third confirmed tie must load both earlier
+    # scores and change the second slot's YCE to XCE, not restart from ACE.
+    names = ["ZCE", "YCE", "XCE"] if five_hole else ["OIP"]
+    for count in range(len(names) + 1):
         game = PyBoy(str(cart), window="null", sound_emulated=False)
         game.set_emulation_speed(0)
         def tap(button, held=2):
@@ -398,19 +408,23 @@ def check_legacy_save(cart, five_hole):
                 tap("a")
                 game.tick(120)
             tap("down")
-            if finish:
+            if count:
                 for _ in range(3):
                     tap("a")
                 game.tick(45)
                 start = 0x9800 + 32*7
-                assert list(game.memory[start+6:start+9]) == [104+10+ord(c)-65 for c in ("ZCE" if five_hole else "OIP")]
-                assert game.memory[start+17] == 104+9
-                assert game.memory[start+64+17] == 104+36, "Shorter totals leaked into the board"
+                for rank, name in enumerate(names[:count]):
+                    row = start + 64*rank
+                    letters = list(game.memory[row+6:row+9])
+                    assert letters == [104+10+ord(c)-65 for c in name], (count, rank, name, letters)
+                    assert game.memory[row+17] == 104+9
+                assert game.memory[start+64*count+17] == 104+36, "Shorter totals leaked into the board"
         finally:
             game.stop(save=True)
         data = save.read_bytes()
         assert data[bank:bank+512] == ram[bank:bank+512], "Overwrote legacy scores"
-        assert (data[bank+512] == 0xc5) == finish, "Only fully confirmed initials may be saved"
+        for slot in range(2):
+            assert (data[bank+512+31*slot] == 0xc5) == (count > slot), (count, slot)
     print(f"Passed {5 if five_hole else 2}-hole save isolation, generation wrap, interrupted entry and initials carry-over.")
 
 

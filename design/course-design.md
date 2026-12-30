@@ -54,4 +54,4 @@ The bridge and islands can split a row into several spans. [Closing rails](../pl
 
 ## Round and save layout
 
-The nine-hole card totals par 22 and ranks by strokes, not relative to par. SRAM bank 3 reserves two 31-byte slots at `0xA200` for version 4. The loader reads only initials from the newest valid five-hole slot (version 3 at `0xA100`), falling back to the two-hole slots (version 2 at `0xA040`). Version 1 totals at `0xA000` have no initials. Confirming the third letter writes the alternate nine-hole slot and commits its tag last.
+The nine-hole card totals par 22 and ranks by strokes, not relative to par. SRAM bank 3 reserves two 31-byte slots at `0xA200` for version 4. The newest valid nine-hole slot supplies both records and initials. Only if neither slot is valid does the loader import initials from the newest valid five-hole slot (version 3 at `0xA100`), falling back to the two-hole slots (version 2 at `0xA040`). Version 1 totals at `0xA000` have no initials. Confirming the third letter writes the alternate nine-hole slot and commits its tag last.
