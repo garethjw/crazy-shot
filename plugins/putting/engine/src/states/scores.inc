@@ -1,6 +1,6 @@
 // GB Studio's slots occupy SRAM banks 0..2. Keep two committed copies in bank 3.
-// Two-hole records stay at their original addresses. Only initials carry over.
-enum { RANK_COUNT = 5, INITIALS_COUNT = 3, SCORE_BANK = 3, SCORE_TAG = 0xc5, COURSE_SAVE_VERSION = 3 };
+// Two- and five-hole records stay at their original addresses. Only initials carry over.
+enum { RANK_COUNT = 5, INITIALS_COUNT = 3, SCORE_BANK = 3, SCORE_TAG = 0xc5, COURSE_SAVE_VERSION = 4 };
 typedef struct {
     uint16_t total;
     char name[INITIALS_COUNT];
@@ -11,34 +11,38 @@ typedef struct {
     char last_name[INITIALS_COUNT];
 } record_save_t;
 static volatile record_save_t * const two_hole = (volatile record_save_t *)0xa040;
-static volatile record_save_t * const saves = (volatile record_save_t *)0xa100;
+static volatile record_save_t * const five_hole = (volatile record_save_t *)0xa100;
+static volatile record_save_t * const saves = (volatile record_save_t *)0xa200;
 static record_t records[RANK_COUNT];
 static char initials[INITIALS_COUNT];
 static uint8_t save_slot, generation, rank;
 
-static uint8_t latest_slot(uint8_t a, uint8_t b, uint8_t gen_a, uint8_t gen_b) {
+static uint8_t latest_slot(const volatile record_save_t *slots, uint8_t version) {
+    uint8_t a = slots[0].tag == SCORE_TAG && slots[0].version == version;
+    uint8_t b = slots[1].tag == SCORE_TAG && slots[1].version == version;
     if (!a && !b) return 2;
-    return b && (!a || (uint8_t)(gen_b - gen_a) == 1);
+    return b && (!a || (uint8_t)(slots[1].generation - slots[0].generation) == 1);
 }
 
 static void load_records(uint16_t total) {
     uint8_t previous_bank = _current_ram_bank;
     SWITCH_RAM_BANK(SCORE_BANK, RAM_BANKS_ONLY);
-    save_slot = latest_slot(saves[0].tag == SCORE_TAG && saves[0].version == COURSE_SAVE_VERSION,
-                            saves[1].tag == SCORE_TAG && saves[1].version == COURSE_SAVE_VERSION,
-                            saves[0].generation, saves[1].generation);
+    save_slot = latest_slot(saves, COURSE_SAVE_VERSION);
     if (save_slot < 2) {
         generation = saves[save_slot].generation;
         for (uint8_t i = 0; i < RANK_COUNT; ++i) records[i] = saves[save_slot].records[i];
         for (uint8_t j = 0; j < INITIALS_COUNT; ++j) initials[j] = saves[save_slot].last_name[j];
     } else {
-        uint8_t old = latest_slot(two_hole[0].tag == SCORE_TAG && two_hole[0].version == 2,
-                                  two_hole[1].tag == SCORE_TAG && two_hole[1].version == 2,
-                                  two_hole[0].generation, two_hole[1].generation);
+        const volatile record_save_t *legacy = five_hole;
+        uint8_t old = latest_slot(legacy, 3);
+        if (old == 2) {
+            legacy = two_hole;
+            old = latest_slot(legacy, 2);
+        }
         memset(records, 0, sizeof(records));
         memcpy(initials, "AAA", INITIALS_COUNT);
         if (old < 2) for (uint8_t j = 0; j < INITIALS_COUNT; ++j)
-            initials[j] = two_hole[old].last_name[j];
+            initials[j] = legacy[old].last_name[j];
         generation = 255;
     }
     SWITCH_RAM_BANK(previous_bank, RAM_BANKS_AND_FLAGS);

@@ -16,7 +16,7 @@ A trick bank-shot mini-golf game for ModRetro Chromatic and Game Boy Color. Each
 
 ## The course
 
-The source build has five playable holes of a planned 18. Each hole has a landmark to help you read the shot.
+The source build has nine playable holes (par 22) of a planned 18. Each hole has a landmark to help you read the shot.
 
 | Hole | Par | What to look for |
 | --- | --- | --- |
@@ -25,12 +25,16 @@ The source build has five playable holes of a planned 18. Each hole has a landma
 | 03 | 2 | An apple tree splits the green. Its octagonal timber planter can take a bank from any side. |
 | 04 | 2 | A train stands across the green. Line up both open carriage doors to reach the pin. |
 | 05 | 3 | Follow the three bends past the bandstand. Short putts can set up the corners. |
+| 06 | 2 | At the boathouse, play left of the dock or bank off the opposite timber. |
+| 07 | 3 | Cross the diagonal bridge between the waterfalls. Both sides can turn a shot. |
+| 08 | 2 | Read the upper-left corner above the sundial’s diamond rim. |
+| 09 | 3 | The locked keep divides the castle gates. Both passages reach the courtyard. |
 
 <img src="design/previews/Hole-01-playable.png" alt="Hole 01 beside the windmill and pond" width="240"> <img src="design/previews/Hole-02-playable.png" alt="Hole 02 below the aqueduct with two angled timber rails" width="240">
 
 ![Holes 03, 04 and 05 on the Game Boy Color screen](design/previews/Holes-03-05-playable.png)
 
-Every putt counts as one stroke. Par gives you a target for each hole. **Park Records ranks the five lowest round totals** and saves them on the cartridge. A qualifying round earns three initials. Earlier rounds keep their place on a tie. Your last initials carry over to the next entry. The five-hole course starts a separate leaderboard. On an existing save, your last three initials carry over and your original two-hole scores stay on the cartridge.
+Every putt counts as one stroke. Par gives you a target for each hole. **Park Records ranks the five lowest round totals** and saves them on the cartridge. A qualifying round earns three initials. Earlier rounds keep their place on a tie. Your last initials carry over to the next entry. The nine-hole course has its own leaderboard. It inherits initials from the five-hole board, or the two-hole board if there is no five-hole entry. Both earlier boards stay intact on the cartridge.
 
 ## Controls
 
@@ -61,7 +65,7 @@ python tests/playtest.py
 python tests/playtest_audio.py
 ```
 
-The tests play the ROM. They start rounds at different points in the title music, play all five holes, bank off the tree planter, shoot through the carriage, finish the zigzag in one or three putts, check the saved five-hole scores after a power cycle, and listen for the cup jingle and Park Records theme.
+The tests play the ROM. They start rounds at different points in the title music, play all nine holes, bank off the tree planter, shoot through the carriage, finish the zigzag in one or three putts, play the par and ace routes on 06–09, check nine-hole scores after a power cycle and preserve earlier saves, and listen for the cup jingle and Park Records theme.
 
 ## Licence
 

@@ -1,0 +1,33 @@
+{
+  "_resourceType": "trigger",
+  "_index": 0,
+  "id": "aa785aad-9886-5d7d-bddc-323a2f94a7d9",
+  "symbol": "trigger_boathouse_cup",
+  "prefabId": "",
+  "name": "Next hole",
+  "x": 9,
+  "y": 5,
+  "width": 1,
+  "height": 1,
+  "prefabScriptOverrides": {},
+  "script": [
+    {
+      "id": "39d6ba8c-b0b8-5994-868e-938164a903ad",
+      "command": "EVENT_SWITCH_SCENE",
+      "args": {
+        "sceneId": "92fba80c-b498-5186-aab0-c45fd1acf3d6",
+        "x": {
+          "type": "number",
+          "value": 8
+        },
+        "y": {
+          "type": "number",
+          "value": 5
+        },
+        "direction": "down",
+        "fadeSpeed": "2"
+      }
+    }
+  ],
+  "leaveScript": []
+}

@@ -6,6 +6,7 @@
       "label": "Putting Green",
       "files": [
         "src/states/putting.c",
+        "src/states/closing_rails.c",
         "src/states/park_results.c"
       ],
       "collisionTiles": []

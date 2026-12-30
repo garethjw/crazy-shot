@@ -1,0 +1,32 @@
+{
+  "_resourceType": "scene",
+  "id": "92fba80c-b498-5186-aab0-c45fd1acf3d6",
+  "_index": 7,
+  "type": "PUTTING",
+  "name": "Hole 07",
+  "symbol": "scene_twin_falls",
+  "x": 1440,
+  "y": 0,
+  "width": 20,
+  "height": 18,
+  "backgroundId": "133dca9c-a3f5-51c7-b817-9590bd6e1c3c",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "3f8cf881-ddfc-53b2-8c32-c6e4b61533da",
+    "f14bad35-433e-529d-ba1b-3a9bab91b0f8",
+    "274975e1-cfbd-5a5e-8a29-28d0945bad54",
+    "e34de4da-dd06-5b00-9113-bdc3d5eb6c10",
+    "61b5672a-750f-5a7e-97ed-9f4be4bbee1b",
+    "cacbd911-dab2-5961-a5c9-c44f6f7576f7",
+    "59342af1-e6c7-5e27-9f4b-a18a63290f2f"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "00168+"
+}
