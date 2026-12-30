@@ -13,12 +13,17 @@
 #include "data/scene_orchard.h"
 #include "data/scene_station.h"
 #include "data/scene_bandstand.h"
+#include "data/scene_boathouse.h"
+#include "data/scene_twin_falls.h"
+#include "data/scene_sundial.h"
+#include "data/scene_castle_gates.h"
 #include "math.h"
 #include "angles.inc"
 #include "hud.inc"
 #include "shot_sounds.inc"
 #include "hole_jingle.inc"
 #include "park_results.h"
+#include "closing_rails.h"
 
 enum { AIM, CHARGE, ROLL, WIN, SCORECARD };
 enum { FULL_LENGTH = 164, SHORT_LENGTH = 30, FULL_HOLD_FRAMES = 18 };
@@ -39,18 +44,20 @@ typedef struct {
     uint8_t top, bottom;
     const rail_row_t *rows;
 } hole_t;
-enum { NO_RAIL = 255 };
-enum { MILL, AQUEDUCT, ORCHARD, STATION, BANDSTAND };
 static const hole_t course[COURSE_HOLES] = {
     {69, 129, 134, 44, 154, 2, 29, 135, mill_rows},
     {93, 126, 41, 42, 119, 3, 32, 133, aqueduct_rows},
     {49, 119, 84, 47, 148, 2, 30, 132, orchard_rows},
     {93, 119, 76, 46, 128, 2, 31, 132, station_rows},
-    {64, 36, 75, 123, 41, 3, 29, 134, bandstand_rows}
+    {64, 36, 75, 123, 41, 3, 29, 134, bandstand_rows},
+    {74, 119, 75, 44, 108, 2, 0, 0, NULL},
+    {65, 41, 93, 121, 48, 3, 0, 0, NULL},
+    {38, 113, 116, 55, 0, 2, 0, 0, NULL},
+    {89, 121, 79, 41, 153, 3, 0, 0, NULL}
 };
 static const hole_t *hole;
 static uint8_t hole_index;
-static uint16_t scorecard[COURSE_HOLES];
+static hole_score_t scorecard[COURSE_HOLES];
 static int16_t bx, by, vx, vy;
 static uint8_t angle, tee_angle, roll_angle, state, remaining, fraction, repeat, hold_frames, hud_dirty;
 static uint8_t fanfare_pending, advance_requested;
@@ -128,6 +135,7 @@ static uint8_t carriage_face(int16_t x, int16_t y) {
 
 // Sample the same inset outline for both the sight and the ball.
 static uint8_t rail_at(int16_t x, int16_t y) {
+    if (!hole->rows) return closing_face(hole_index, x, y);
     if (y < Q(hole->top) || y > Q(hole->bottom)) return 0;
     const rail_row_t *row = &hole->rows[(y >> 7) - hole->top];
     uint8_t eighth = (y & 127) >> 4;
@@ -212,7 +220,8 @@ static void roll_pixel(void) {
         advance_requested = FALSE;
         set_state(WIN);
         PLAYER.flags |= ACTOR_FLAG_HIDDEN;
-        scorecard[hole_index] = strokes;
+        scorecard[hole_index].strokes = strokes;
+        scorecard[hole_index].par = hole->par;
         if (hole_index == COURSE_HOLES - 1) hold_frames = 60;
         return;
     }
@@ -229,6 +238,10 @@ void putting_init(void) BANKED {
     else if (IN_SCENE(scene_orchard)) hole_index = ORCHARD;
     else if (IN_SCENE(scene_station)) hole_index = STATION;
     else if (IN_SCENE(scene_bandstand)) hole_index = BANDSTAND;
+    else if (IN_SCENE(scene_boathouse)) hole_index = BOATHOUSE;
+    else if (IN_SCENE(scene_twin_falls)) hole_index = TWIN_FALLS;
+    else if (IN_SCENE(scene_sundial)) hole_index = SUNDIAL;
+    else if (IN_SCENE(scene_castle_gates)) hole_index = CASTLE_GATES;
     else hole_index = MILL;
     hole = &course[hole_index];
     tee_angle = hole->initial_angle;

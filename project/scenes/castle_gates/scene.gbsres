@@ -1,0 +1,32 @@
+{
+  "_resourceType": "scene",
+  "id": "cc1c77e8-ef13-5ad6-83ac-037cf1af8ae6",
+  "_index": 9,
+  "type": "PUTTING",
+  "name": "Hole 09",
+  "symbol": "scene_castle_gates",
+  "x": 1856,
+  "y": 0,
+  "width": 20,
+  "height": 18,
+  "backgroundId": "b5bff866-e586-5671-bcce-52047bc5fefb",
+  "tilesetId": "",
+  "colorModeOverride": "none",
+  "paletteIds": [
+    "76cf8c47-28c2-574d-aa8a-d1af9c01ff20",
+    "3f8cf881-ddfc-53b2-8c32-c6e4b61533da",
+    "f14bad35-433e-529d-ba1b-3a9bab91b0f8",
+    "274975e1-cfbd-5a5e-8a29-28d0945bad54",
+    "e34de4da-dd06-5b00-9113-bdc3d5eb6c10",
+    "61b5672a-750f-5a7e-97ed-9f4be4bbee1b",
+    "cacbd911-dab2-5961-a5c9-c44f6f7576f7",
+    "da398fb7-2c24-5d01-a9e8-2f624a76a410"
+  ],
+  "spritePaletteIds": [],
+  "autoFadeSpeed": 1,
+  "script": [],
+  "playerHit1Script": [],
+  "playerHit2Script": [],
+  "playerHit3Script": [],
+  "collisions": "00168+"
+}

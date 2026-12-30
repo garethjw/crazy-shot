@@ -4,13 +4,15 @@ from pathlib import Path
 
 from pyboy import PyBoy
 
+from playtest import ACE_TURNS
+
 
 def playtest_audio(rom, full_board=False):
     ram = bytearray(32768)
     if full_board:
-        # Five five-stroke rounds fill the board. An equally good round skips initials.
+        # Five nine-stroke rounds fill the board. An equally good round skips initials.
         bank = 3 * 8192
-        ram[bank+256:bank+287] = bytes((0xc5, 3, 0)) + (bytes((5,0)) + b"ACE") * 5 + b"ACE"
+        ram[bank+512:bank+543] = bytes((0xc5, 4, 0)) + (bytes((9,0)) + b"ACE") * 5 + b"ACE"
     game = PyBoy(str(rom), ram_file=BytesIO(ram), window="null", sound_emulated=True, sound_volume=100)
     game.set_emulation_speed(0)
 
@@ -87,14 +89,14 @@ def playtest_audio(rom, full_board=False):
         if not full_board:
             tap("a")
         game.tick(120)
-        for n, turn, count in [(3,"right",14), (4,"right",13), (5,"left",36)]:
-            for _ in range(count):
-                tap(turn)
+        for n, turn in enumerate(ACE_TURNS[2:], 3):
+            for _ in range(abs(turn)):
+                tap("right" if turn > 0 else "left")
             # Intermediate holes wait for A. The final jingle always finishes
             # before the scorecard takes over, including when A is buffered.
             runs = audible_runs("a", frames=310, held_frames=32, early_advance=full_board)
             assert sum(runs) >= sum(celebration) + cup_length, (n, runs)
-            if n < 5:
+            if n < len(ACE_TURNS):
                 if not full_board:
                     tap("a")
                 game.tick(120)
@@ -122,4 +124,4 @@ if __name__ == "__main__":
     rom = Path(__file__).resolve().parents[1] / "build" / "CrazyShot.gbc"
     for full_board in (False, True):
         playtest_audio(rom, full_board)
-    print("Verified all five hole fanfares, buffered advance, Park Records music, quiet replay, putts, banks and cups.")
+    print("Verified all nine hole fanfares, buffered advance, Park Records music, quiet replay, putts, banks and cups.")
